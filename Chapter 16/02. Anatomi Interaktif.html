@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Interaktif Audit Siklus Penjualan & Penagihan — PT NDL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            blueprint: {
+              950: '#070b14',
+              900: '#0d1322',
+              850: '#111827',
+              800: '#172033',
+              700: '#23304a',
+              600: '#33466b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #070b14;
+      color: #f1f5f9;
+      background-image: 
+        radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 0),
+        linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+      background-size: 24px 24px, 96px 96px, 96px 96px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0d1322; }
+    ::-webkit-scrollbar-thumb { background: #23304a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    /* SVG Mechanical Animations */
+    @keyframes flowForward {
+      to { stroke-dashoffset: -24; }
+    }
+    @keyframes flowBackward {
+      to { stroke-dashoffset: 24; }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.7); opacity: 0; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    @keyframes hazardBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .pipe-flow-normal {
+      stroke-dasharray: 6, 6;
+      animation: flowForward 1.2s linear infinite;
+    }
+    .pipe-flow-vouching {
+      stroke-dasharray: 8, 6;
+      animation: flowBackward 0.8s linear infinite;
+    }
+    .pipe-flow-tracing {
+      stroke-dasharray: 8, 6;
+      animation: flowForward 0.8s linear infinite;
+    }
+    .node-pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    .hazard-blink {
+      animation: hazardBlink 1s ease-in-out infinite;
+    }
+    .iso-node {
+      cursor: pointer;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .iso-node:hover {
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55));
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200 p-3 sm:p-5 lg:p-6">
+
+  <div class="max-w-[1440px] mx-auto space-y-5">
+
+    <!-- 1. HEADER & KONTEKS AUDIT -->
+    <header class="bg-blueprint-900/95 backdrop-blur border border-blueprint-700 rounded-xl p-4 sm:p-5 shadow-2xl">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-sky-400 font-mono text-[11px] font-semibold tracking-wider uppercase">
+              AUDIT ANATOMY ENGINE // REV 2023.12
+            </span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-[11px] font-semibold">
+              ARENS ET AL. 18TH ED. BAB 14, 15, & 16 | PSAK 72 & SA 240
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">
+            Anatomi Interaktif Dinamis Audit Siklus Penjualan & Penagihan — PT Nusantara Distribusi Logistik (PT NDL)
+          </h1>
+        </div>
+
+        <!-- Mode View Switcher -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-blueprint-950 p-1.5 rounded-lg border border-blueprint-700 self-start lg:self-center">
+          <button id="modeBtnNormal" onclick="setGlobalMode('normal')" class="mode-btn px-3 py-2 rounded-md text-xs font-semibold transition-all bg-sky-600 text-white shadow-lg shadow-sky-600/30">
+            1. Alur Normal (Vouching & Tracing)
+          </button>
+          <button id="modeBtnAnomaly" onclick="setGlobalMode('anomaly')" class="mode-btn px-3 py-2 rounded-md text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-blueprint-800">
+            2. Simulasi Anomali (TRX-01..05)
+          </button>
+          <button id="modeBtnBalance" onclick="setGlobalMode('balance')" class="mode-btn px-3 py-2 rounded-md text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-blueprint-800">
+            3. Dampak Saldo Auditan
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE GRID: VISUALIZER ENGINE + TELEMETRY -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+      <!-- 2. ENGINE VISUALISASI ANATOMI SIKLUS PENJUALAN (8 COLS) -->
+      <section class="xl:col-span-8 bg-blueprint-900/95 border border-blueprint-700 rounded-xl p-4 sm:p-5 flex flex-col justify-between shadow-xl">
+        
+        <!-- Top Control Bar inside Engine -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-blueprint-700">
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-widest text-slate-400">MECHANICAL TRANSLATION & CONTROL PIPELINE</div>
+            <div id="engineStatusTitle" class="text-sm font-bold text-sky-400 font-mono mt-0.5">
+              MODE: ALUR PENGENDALIAN NORMAL — KLIK NODE UNTUK INSPEKSI MEKANIS
+            </div>
+          </div>
+
+          <!-- Vouching & Tracing Test Triggers -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnVouching" onclick="runAuditDirection('vouching')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-rose-500/50 bg-rose-500/10 text-rose-300 hover:bg-rose-500/25 transition-all flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              VOUCHING TEST (GL &rarr; SO)
+            </button>
+            <button id="btnTracing" onclick="runAuditDirection('tracing')" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/25 transition-all flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              TRACING TEST (BL &rarr; GL)
+            </button>
+            <button onclick="resetEngineView()" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold border border-blueprint-600 bg-blueprint-800 text-slate-300 hover:text-white transition-all" title="Reset Simulasi">
+              RESET
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Isometric / Schematic SVG Canvas -->
+        <div class="relative w-full bg-blueprint-950 rounded-xl border border-blueprint-700/80 overflow-hidden">
+          <!-- Floating Live Telemetry Overlay -->
+          <div id="svgFloatingBadge" class="absolute top-3 left-3 z-10 max-w-md bg-blueprint-900/90 backdrop-blur border border-blueprint-600 rounded-lg px-3 py-2 pointer-events-none">
+            <div class="text-[10px] font-mono text-sky-400 uppercase tracking-wider" id="badgeSub">TELEMETRI SENSOR AKTIF</div>
+            <div class="text-xs font-semibold text-white mt-0.5" id="badgeMain">Sistem siap. Pilih Node 1–5, jalankan Vouching/Tracing, atau inspeksi sampel TRX-01 s.d. TRX-05.</div>
+          </div>
+
+          <!-- Legend Overlay -->
+          <div class="hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 bg-blueprint-900/90 backdrop-blur border border-blueprint-700 rounded-lg px-3 py-1.5 text-[11px] font-mono">
+            <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Valid / Lolos</span>
+            <span class="flex items-center gap-1.5 text-amber-400"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Deviasi / Delay</span>
+            <span class="flex items-center gap-1.5 text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Gagal / Bypass / Fiktif</span>
+          </div>
+
+          <svg id="anatomySvg" viewBox="0 0 880 430" class="w-full h-auto block select-none">
+            <defs>
+              <linearGradient id="baseDeck" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#172033" />
+                <stop offset="100%" stop-color="#0b101d" />
+              </linearGradient>
+              <linearGradient id="nodeTopDefault" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#2c3e5e" />
+                <stop offset="100%" stop-color="#1a263b" />
+              </linearGradient>
+              <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <!-- Arrow Markers -->
+              <marker id="arrowSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+              <marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+              </marker>
+              <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+              </marker>
+            </defs>
+
+            <!-- Isometric Chassis Baseplate -->
+            <g opacity="0.95">
+              <polygon points="440,365 835,235 440,105 45,235" fill="url(#baseDeck)" stroke="#263654" stroke-width="2"/>
+              <polygon points="45,235 440,365 440,385 45,255" fill="#090e1a" stroke="#1e293b" stroke-width="1"/>
+              <polygon points="440,365 835,235 835,255 440,385" fill="#0d1526" stroke="#1e293b" stroke-width="1"/>
+              <!-- Subtle Isometric Grid Lines -->
+              <line x1="242" y1="170" x2="637" y2="300" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,5"/>
+              <line x1="637" y1="170" x2="242" y2="300" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,5"/>
+            </g>
+
+            <!-- Mechanical Connecting Pipes (Node 1 -> 2 -> 3 -> 4 -> 5) -->
+            <g id="pipelineGroup">
+              <!-- Base static pipes -->
+              <path d="M 145,235 L 290,185 L 440,255 L 590,205 L 740,155" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Animated Flow Stream -->
+              <path id="activeFlowPath" d="M 145,235 L 290,185 L 440,255 L 590,205 L 740,155" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="pipe-flow-normal" marker-end="url(#arrowSky)"/>
+            </g>
+
+            <!-- VOUCHING VECTOR OVERLAY (GL -> Source Docs: Occurrence / Overstatement) -->
+            <g id="vouchingVector" class="transition-opacity duration-300" opacity="0.45">
+              <path d="M 735,115 C 570,25 320,35 150,185" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="7,5" marker-end="url(#arrowRose)"/>
+              <rect x="295" y="42" width="290" height="24" rx="5" fill="#1f0a12" stroke="#f43f5e" stroke-width="1"/>
+              <text x="440" y="58" fill="#fda4af" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="bold" text-anchor="middle">
+                &larr; VOUCHING: UJI KETERJADIAN (OVERSTATEMENT)
+              </text>
+            </g>
+
+            <!-- TRACING VECTOR OVERLAY (Shipping BL -> GL: Completeness / Understatement) -->
+            <g id="tracingVector" class="transition-opacity duration-300" opacity="0.45">
+              <path d="M 445,305 C 555,345 665,300 745,195" fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="7,5" marker-end="url(#arrowEmerald)"/>
+              <rect x="465" y="328" width="295" height="24" rx="5" fill="#062018" stroke="#10b981" stroke-width="1"/>
+              <text x="612" y="344" fill="#6ee7b7" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="bold" text-anchor="middle">
+                TRACING: UJI KELENGKAPAN (UNDERSTATEMENT) &rarr;
+              </text>
+            </g>
+
+            <!-- ================= NODE 1: CUSTOMER ORDER ENTRY (SO) ================= -->
+            <g id="node-1" class="iso-node" onclick="selectNode(1)">
+              <circle id="pulse-1" cx="145" cy="235" r="24" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0"/>
+              <!-- Isometric Block -->
+              <polygon points="95,235 145,205 145,223 95,253" fill="#1e293b"/>
+              <polygon points="145,205 195,235 195,253 145,223" fill="#0f172a"/>
+              <polygon id="top-1" points="95,235 145,205 195,235 145,265" fill="url(#nodeTopDefault)" stroke="#38bdf8" stroke-width="2"/>
+              <!-- Mechanical Terminal Icon -->
+              <rect x="135" y="222" width="20" height="14" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+              <circle id="led-1" cx="145" cy="229" r="3.5" fill="#38bdf8" filter="url(#neonGlow)"/>
+              <!-- Label -->
+              <rect x="85" y="274" width="120" height="34" rx="5" fill="#0d1322" stroke="#334155"/>
+              <text x="145" y="288" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="bold" text-anchor="middle">1. ORDER (SO)</text>
+              <text id="sub-1" x="145" y="301" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">PLAFON KREDIT</text>
+            </g>
+
+            <!-- ================= NODE 2: CREDIT APPROVAL VALVE ================= -->
+            <g id="node-2" class="iso-node" onclick="selectNode(2)">
+              <circle id="pulse-2" cx="290" cy="185" r="24" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0"/>
+              <polygon points="240,185 290,155 290,173 240,203" fill="#1e293b"/>
+              <polygon points="290,155 340,185 340,203 290,173" fill="#0f172a"/>
+              <polygon id="top-2" points="240,185 290,155 340,185 290,215" fill="url(#nodeTopDefault)" stroke="#f59e0b" stroke-width="2"/>
+              <!-- Valve Stem & Handwheel -->
+              <line x1="290" y1="185" x2="290" y2="142" stroke="#cbd5e1" stroke-width="3.5"/>
+              <ellipse id="led-2" cx="290" cy="140" rx="14" ry="6" fill="none" stroke="#f59e0b" stroke-width="3" filter="url(#neonGlow)"/>
+              <circle cx="290" cy="140" r="3" fill="#f59e0b"/>
+              <!-- Label -->
+              <rect x="225" y="222" width="130" height="34" rx="5" fill="#0d1322" stroke="#334155"/>
+              <text x="290" y="236" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="bold" text-anchor="middle">2. KATUP KREDIT</text>
+              <text id="sub-2" x="290" y="249" fill="#f43f5e" font-family="JetBrains Mono, monospace" font-size="9" font-weight="bold" text-anchor="middle">RISK: HIGH (BYPASS)</text>
+            </g>
+
+            <!-- ================= NODE 3: SHIPPING GATE SENSOR (BL) ================= -->
+            <g id="node-3" class="iso-node" onclick="selectNode(3)">
+              <circle id="pulse-3" cx="440" cy="255" r="24" fill="none" stroke="#10b981" stroke-width="2" opacity="0"/>
+              <polygon points="390,255 440,225 440,243 390,273" fill="#1e293b"/>
+              <polygon points="440,225 490,255 490,273 440,243" fill="#0f172a"/>
+              <polygon id="top-3" points="390,255 440,225 490,255 440,285" fill="url(#nodeTopDefault)" stroke="#10b981" stroke-width="2"/>
+              <!-- Laser Gate Pillars -->
+              <rect x="424" y="224" width="6" height="24" rx="1" fill="#475569"/>
+              <rect x="450" y="224" width="6" height="24" rx="1" fill="#475569"/>
+              <line id="led-3" x1="430" y1="232" x2="450" y2="232" stroke="#10b981" stroke-width="3" filter="url(#neonGlow)"/>
+              <!-- Label -->
+              <rect x="370" y="292" width="140" height="34" rx="5" fill="#0d1322" stroke="#334155"/>
+              <text x="440" y="306" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="bold" text-anchor="middle">3. SURAT JALAN (BL)</text>
+              <text id="sub-3" x="440" y="319" fill="#f43f5e" font-family="JetBrains Mono, monospace" font-size="9" font-weight="bold" text-anchor="middle">PSAK 72 GATE</text>
+            </g>
+
+            <!-- ================= NODE 4: BILLING & MASTER PRICE COMPARATOR ================= -->
+            <g id="node-4" class="iso-node" onclick="selectNode(4)">
+              <circle id="pulse-4" cx="590" cy="205" r="24" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0"/>
+              <polygon points="540,205 590,175 590,193 540,223" fill="#1e293b"/>
+              <polygon points="590,175 640,205 640,223 590,193" fill="#0f172a"/>
+              <polygon id="top-4" points="540,205 590,175 640,205 590,235" fill="url(#nodeTopDefault)" stroke="#f59e0b" stroke-width="2"/>
+              <!-- Comparator Prism -->
+              <polygon id="led-4" points="590,168 602,190 578,190" fill="#f59e0b" filter="url(#neonGlow)"/>
+              <!-- Label -->
+              <rect x="520" y="242" width="140" height="34" rx="5" fill="#0d1322" stroke="#334155"/>
+              <text x="590" y="256" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="bold" text-anchor="middle">4. FAKTUR (SI)</text>
+              <text id="sub-4" x="590" y="269" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="9" font-weight="bold" text-anchor="middle">MASTER HARGA & CUTOFF</text>
+            </g>
+
+            <!-- ================= NODE 5: DUAL-LEDGER GEARING MATRIX ================= -->
+            <g id="node-5" class="iso-node" onclick="selectNode(5)">
+              <circle id="pulse-5" cx="740" cy="155" r="26" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0"/>
+              <polygon points="680,155 740,120 740,140 680,175" fill="#1e293b"/>
+              <polygon points="740,120 800,155 800,175 740,140" fill="#0f172a"/>
+              <polygon id="top-5" points="680,155 740,120 800,155 740,190" fill="url(#nodeTopDefault)" stroke="#38bdf8" stroke-width="2"/>
+              <!-- Dual Gears Representation -->
+              <circle id="led-5a" cx="732" cy="153" r="8" fill="none" stroke="#38bdf8" stroke-width="2.5" filter="url(#neonGlow)"/>
+              <circle id="led-5b" cx="749" cy="158" r="6" fill="none" stroke="#10b981" stroke-width="2.5" filter="url(#neonGlow)"/>
+              <!-- Label -->
+              <rect x="670" y="196" width="140" height="34" rx="5" fill="#0d1322" stroke="#334155"/>
+              <text x="740" y="210" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="bold" text-anchor="middle">5. GL & SUB-LEDGER</text>
+              <text id="sub-5" x="740" y="223" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">4110 & 1120 MATRIX</text>
+            </g>
+
+            <!-- Fault Callout Flag on Canvas (Hidden by default, shown on anomaly) -->
+            <g id="faultCallout" style="display: none;">
+              <rect id="faultBox" x="250" y="82" width="380" height="32" rx="6" fill="#450a0a" stroke="#f43f5e" stroke-width="1.5"/>
+              <text id="faultText" x="440" y="102" fill="#fecdd3" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold" text-anchor="middle">
+                ⚠ TITIK KEGAGALAN MEKANIS TERDETEKSI
+              </text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Node Mechanical Diagnostics Strip -->
+        <div id="nodeInspectorBar" class="mt-3 bg-blueprint-800/80 border border-blueprint-700 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-start sm:items-center gap-2.5">
+            <span id="nodeBadgeNum" class="px-2 py-1 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 font-mono text-xs font-bold shrink-0">
+              NODE 01–05
+            </span>
+            <p id="nodeDetailDesc" class="text-xs sm:text-sm text-slate-200">
+              Klik salah satu dari <strong class="text-sky-400">5 Node Pengendalian</strong> pada diagram isometrik di atas untuk memeriksa mekanisme internal, asersi Arens Bab 14, dan temuan deviasi audit.
+            </p>
+          </div>
+          <span id="nodeControlStatus" class="font-mono text-[11px] px-2.5 py-1 rounded bg-blueprint-950 border border-blueprint-700 text-slate-300 shrink-0 self-start sm:self-center">
+            STATUS: STANDBY
+          </span>
+        </div>
+      </section>
+
+      <!-- 3. PANEL TELEMETRI SALDO BUKU, TOC, & SIMULASI AJE (4 COLS) -->
+      <aside class="xl:col-span-4 bg-blueprint-900/95 border border-blueprint-700 rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-xl">
+        
+        <!-- Interactive AJE Toggle Header -->
+        <div>
+          <div class="flex items-center justify-between border-b border-blueprint-700 pb-2.5 mb-3">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">TELEMETRI SALDO BUKU VS AUDITAN</span>
+            <span id="auditStateBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              PRE-AUDIT (UNADJUSTED)
+            </span>
+          </div>
+
+          <!-- Real-Time AJE Toggle Switch -->
+          <label class="flex items-center justify-between p-3 rounded-lg bg-blueprint-950 border border-sky-500/40 cursor-pointer hover:border-sky-400 transition-all mb-3">
+            <div>
+              <div class="text-xs font-bold text-white">Terapkan Jurnal Penyesuaian (AJE-01..05)</div>
+              <div class="text-[11px] text-slate-400">Simulasi real-time koreksi bersih -Rp1.025.000.000</div>
+            </div>
+            <div class="relative inline-flex items-center">
+              <input type="checkbox" id="ajeToggle" class="sr-only peer" onchange="toggleAjeImpact()">
+              <div class="w-11 h-6 bg-blueprint-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+            </div>
+          </label>
+
+          <!-- Dynamic Balance Comparison Cards -->
+          <div class="space-y-3">
+            <!-- Penjualan Kotor -->
+            <div class="bg-blueprint-800/70 border border-blueprint-700 rounded-lg p-3">
+              <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                <span>Penjualan Kotor (Akun 4110)</span>
+                <span class="font-mono text-rose-400 font-semibold">Koreksi: -Rp1.025.000.000</span>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <div id="salesDisplayVal" class="text-base sm:text-lg font-mono font-bold text-white transition-all">
+                  Rp185.000.000.000
+                </div>
+                <span id="salesTag" class="text-[10px] font-mono text-amber-400">SALDO BUKU</span>
+              </div>
+              <!-- Visual Bar Comparison -->
+              <div class="w-full bg-blueprint-950 h-2 rounded-full mt-2 overflow-hidden border border-blueprint-700">
+                <div id="salesProgressBar" class="bg-amber-500 h-full transition-all duration-500" style="width: 100%"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                <span>Buku: Rp185,000 M</span>
+                <span>Auditan: Rp183,975 M</span>
+              </div>
+            </div>
+
+            <!-- Piutang Usaha Kotor -->
+            <div class="bg-blueprint-800/70 border border-blueprint-700 rounded-lg p-3">
+              <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                <span>Piutang Usaha Kotor (Akun 1120)</span>
+                <span class="font-mono text-rose-400 font-semibold">Koreksi: -Rp1.025.000.000</span>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <div id="arDisplayVal" class="text-base sm:text-lg font-mono font-bold text-white transition-all">
+                  Rp24.500.000.000
+                </div>
+                <span id="arTag" class="text-[10px] font-mono text-amber-400">SALDO BUKU</span>
+              </div>
+              <!-- Visual Bar Comparison -->
+              <div class="w-full bg-blueprint-950 h-2 rounded-full mt-2 overflow-hidden border border-blueprint-700">
+                <div id="arProgressBar" class="bg-amber-500 h-full transition-all duration-500" style="width: 100%"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                <span>Buku: Rp24,500 M</span>
+                <span>Auditan: Rp23,475 M</span>
+              </div>
+            </div>
+
+            <!-- Penyisihan Piutang (5%) -->
+            <div class="bg-blueprint-800/50 border border-blueprint-700/80 rounded-lg px-3 py-2 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Penyisihan Piutang 5% (1129)</span>
+              <span id="allowanceVal" class="font-mono font-semibold text-slate-200">Rp1.225.000.000 (Buku)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Penilaian Risiko Pengendalian (TOC) -->
+        <div>
+          <div class="text-xs font-mono font-bold uppercase tracking-wider text-slate-300 border-b border-blueprint-700 pb-1.5 mb-2">
+            PENILAIAN RISIKO PENGENDALIAN (TOC)
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between items-center py-1 border-b border-blueprint-800">
+              <span class="text-slate-300">Katup Otorisasi Kredit</span>
+              <span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 font-mono text-[11px] font-bold">HIGH (BYPASS)</span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-blueprint-800">
+              <span class="text-slate-300">Sensor Pengiriman Fisik</span>
+              <span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 font-mono text-[11px] font-bold">HIGH (MISSING BL)</span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-blueprint-800">
+              <span class="text-slate-300">Komparator Master Harga</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[11px] font-bold">DEFICIENT (MARKUP)</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+              <span class="text-slate-300">Pisah Batas Pengiriman</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[11px] font-bold">DEFICIENT (DELAY)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Implikasi Fase III (Arens Bab 15 & 16) -->
+        <div class="bg-sky-950/40 border border-sky-500/30 rounded-lg p-3">
+          <div class="text-[11px] font-mono font-bold text-sky-400 uppercase mb-1">
+            IMPLIKASI FASE III (ARENS BAB 15 & 16)
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Tingginya deviasi pengendalian internal memaksa <strong class="text-white">Planned Detection Risk (PDR)</strong> diturunkan ke level <span class="text-rose-400 font-bold">RENDAH</span>. Konfirmasi positif piutang diperluas menjadi <strong class="text-sky-300">100% sampel material</strong>, disertai prosedur alternatif pemeriksaan penerimaan kas setelah tanggal neraca (<em>subsequent cash receipts</em>).
+          </p>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- 4. MEJA INSPEKSI SUBSTANTIF 5 SAMPEL TRANSAKSI (DESEMBER 2023) -->
+    <section class="bg-blueprint-900/95 border border-blueprint-700 rounded-xl p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-blueprint-700">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-sky-400">SUBSTANTIVE TESTS OF TRANSACTIONS & BALANCES</div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Meja Inspeksi Substantif 5 Sampel Transaksi (Periode Desember 2023)</h2>
+        </div>
+        <span class="text-xs font-mono text-slate-400">Klik sampel untuk memetakan titik anomali ke Diagram Anatomi</span>
+      </div>
+
+      <!-- 5 Sample Selector Tabs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-4" id="sampleTabsContainer">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Sample Detailed Diagnostic View -->
+      <div id="sampleDetailCard" class="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-blueprint-950/90 border border-blueprint-700 rounded-xl p-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 5. MATRIKS JURNAL PENYESUAIAN AUDIT (PROPOSED AJEs) -->
+    <section class="bg-blueprint-900/95 border border-blueprint-700 rounded-xl p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-blueprint-700">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400">AUDIT ADJUSTING JOURNAL ENTRIES (PROPOSED AJES)</div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Matriks Jurnal Penyesuaian Audit PT NDL (Tahun Buku 2023)</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-blueprint-800 border border-blueprint-600 text-[11px] font-mono text-sky-300">
+          INTERAKTIF: KLIK BARIS AJE UNTUK SOROT SAMPEL & NODE TERKAIT
+        </span>
+      </div>
+
+      <div class="overflow-x-auto rounded-lg border border-blueprint-700">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-blueprint-950 text-slate-400 font-mono text-[11px] uppercase tracking-wider border-b border-blueprint-700">
+              <th class="py-3 px-4 w-24">No. AJE</th>
+              <th class="py-3 px-4 w-28">Ref. Sampel</th>
+              <th class="py-3 px-4">Nomor Akun, Nama Akun & Keterangan Koreksi Audit</th>
+              <th class="py-3 px-4 text-right w-40">Debet (Rp)</th>
+              <th class="py-3 px-4 text-right w-40">Kredit (Rp)</th>
+            </tr>
+          </thead>
+          <tbody id="ajeTableBody" class="divide-y divide-blueprint-800">
+            <!-- Rendered by JS -->
+          </tbody>
+          <tfoot>
+            <tr class="bg-blueprint-950 font-mono font-bold text-sky-400 border-t-2 border-sky-500/40">
+              <td colspan="3" class="py-3.5 px-4 text-right uppercase tracking-wider text-xs sm:text-sm">
+                Total Rekonsiliasi Penyesuaian Audit (Balanced)
+              </td>
+              <td class="py-3.5 px-4 text-right text-sm sm:text-base">Rp2.276.250.000</td>
+              <td class="py-3.5 px-4 text-right text-sm sm:text-base">Rp2.276.250.000</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA REPOSITORY: 5 NODE PENGENDALIAN, 5 SAMPEL TRANSAKSI, & 5 PROPOSED AJEs
+    // =========================================================================
+
+    const controlNodes = {
+      1: {
+        id: 1,
+        name: "Node 1: Customer Order Entry (SO)",
+        role: "Verifikasi otorisasi pesanan pelanggan terhadap plafon kredit formal & ketersediaan stok.",
+        assertion: "Keterjadian (Occurrence) & Otorisasi",
+        statusLabel: "TERKENDALI (ENTRY POINT)",
+        statusType: "valid",
+        finding: "Pesanan pelanggan dicatat pada Sales Order (SO). Namun kelemahan validasi identitas pelanggan baru memungkinkan entri pesanan fiktif TRX-05."
+      },
+      2: {
+        id: 2,
+        name: "Node 2: Credit Approval Valve (Katup Otorisasi Kredit)",
+        role: "Katup pembatas risiko kredit sebelum barang dikeluarkan dari gudang.",
+        assertion: "Penilaian & Alokasi (Valuation) serta Keterjadian",
+        statusLabel: "HIGH RISK (BYPASS)",
+        statusType: "danger",
+        finding: "Ditemukan bypass batas kredit oleh Direktur Pemasaran pada CV Mega Perkasa (TRX-02) dan otorisasi sepihak salesman tanpa plafon kredit pada PT Fiktif Buana Mandiri (TRX-05)."
+      },
+      3: {
+        id: 3,
+        name: "Node 3: Shipping Gate Sensor (Surat Jalan / BL)",
+        role: "Pemicu hukum pengalihan pengendalian barang kepada pelanggan sesuai PSAK 72.",
+        assertion: "Keterjadian (Occurrence) & Pisah Batas (Cutoff)",
+        statusLabel: "HIGH RISK (MISSING BL)",
+        statusType: "danger",
+        finding: "Kegagalan fatal pada PT Samudra Logam (TRX-03): Faktur SI-7720 diterbitkan senilai Rp960 juta tanpa ada Surat Jalan / Bill of Lading (Sham Sale)."
+      },
+      4: {
+        id: 4,
+        name: "Node 4: Billing & Master Price Comparator (Faktur / SI)",
+        role: "Komparator otomatis kuantitas pengiriman (BL) dengan daftar harga resmi master.",
+        assertion: "Akurasi (Accuracy) & Pisah Batas (Cutoff)",
+        statusLabel: "DEFICIENT (MARKUP & DELAY)",
+        statusType: "warn",
+        finding: "Dua deviasi ditemukan: (1) Markup harga Rp8,5 jt vs Rp7,2 jt/unit pada TRX-02; (2) Keterlambatan penagihan TRX-04 (kirim 30 Des 2023, catat faktur 3 Jan 2024)."
+      },
+      5: {
+        id: 5,
+        name: "Node 5: Dual-Ledger Gearing Matrix (GL & Sub-Ledger)",
+        role: "Pemutakhiran simultan ke General Ledger (4110 & 1120) dan Subsidiary Ledger Piutang.",
+        assertion: "Posting & Pengikhtisaran (Posting & Summarization)",
+        statusLabel: "REKONSILIASI BUKU Rp0",
+        statusType: "valid",
+        finding: "Mekanisme posting internal sinkron (selisih awal GL vs Sub-ledger Rp0), namun membawa salah saji bersih overstatement sebesar Rp1.025.000.000 akibat anomali hulu."
+      }
+    };
+
+    const sampleTransactions = [
+      {
+        id: 1,
+        code: "TRX-01",
+        customer: "PT Berkah Abadi",
+        product: "100 unit Pompa Sentrifugal A (@ Rp5.000.000)",
+        bookValue: "Rp500.000.000",
+        auditValue: "Rp500.000.000",
+        variance: "Rp0 (Valid)",
+        status: "valid",
+        statusBadge: "VALID // LOLOS UJI",
+        docs: ["SO-9101 (10/12/23)", "BL-8841 (12/12/23)", "SI-7711 (12/12/23)", "Bukti Transfer BCA (15/12/23)"],
+        diagnosis: "Three-way match (SO, BL, SI) terpenuhi 100%. Otorisasi kredit disetujui secara formal oleh Manajer Kredit (Bambang Sutrisno), harga penagihan akurat Rp5.000.000/unit sesuai master harga, dan piutang telah dilunasi via transfer Bank BCA pada 15 Desember 2023.",
+        assertion: "Asersi Keterjadian (Occurrence), Kelengkapan (Completeness), Akurasi, dan Pisah Batas TERPENUHI.",
+        nodeStatuses: { 1: "valid", 2: "valid", 3: "valid", 4: "valid", 5: "valid" },
+        failedNode: null,
+        faultBanner: null,
+        relatedAje: null
+      },
+      {
+        id: 2,
+        code: "TRX-02",
+        customer: "CV Mega Perkasa",
+        product: "50 unit Motor Induksi B (Buku @ Rp8,5 jt vs Master @ Rp7,2 jt)",
+        bookValue: "Rp425.000.000",
+        auditValue: "Rp360.000.000",
+        variance: "+Rp65.000.000 (Overstatement)",
+        status: "warn",
+        statusBadge: "OVERSTATEMENT // MARKUP & BYPASS",
+        docs: ["SO-9105 (26/12/23)", "BL-8849 (28/12/23)", "SI-7715 (28/12/23)"],
+        diagnosis: "Terjadi dua kerusakan pengendalian: (1) Katup Otorisasi Kredit di-bypass oleh Direktur Pemasaran melampaui plafon kredit pelanggan; (2) Komparator Harga Faktur SI-7715 menagih Rp8.500.000/unit padahal harga resmi master adalah Rp7.200.000/unit (selisih Rp1.300.000 x 50 unit = Rp65.000.000).",
+        assertion: "Asersi Terlanggar: Akurasi (Accuracy) & Penilaian dan Alokasi (Valuation).",
+        nodeStatuses: { 1: "valid", 2: "danger", 3: "valid", 4: "warn", 5: "warn" },
+        failedNode: 4,
+        faultBanner: "⚠ TRX-02: BYPASS KATUP KREDIT (NODE 2) & MARKUP HARGA FAKTUR +Rp65 JT (NODE 4)",
+        relatedAje: "AJE-01"
+      },
+      {
+        id: 3,
+        code: "TRX-03",
+        customer: "PT Samudra Logam",
+        product: "80 unit Kompresor C (@ Rp12.000.000)",
+        bookValue: "Rp960.000.000",
+        auditValue: "Rp0",
+        variance: "+Rp960.000.000 (Overstatement)",
+        status: "danger",
+        statusBadge: "SHAM SALE // TANPA SURAT JALAN",
+        docs: ["SO-9110 (29/12/23)", "SURAT JALAN / BL: TIDAK ADA", "SI-7720 (30/12/23)"],
+        diagnosis: "Kegagalan fatal pada Sensor Pengiriman Fisik (Sham Sale). Faktur SI-7720 diterbitkan dan dibukukan pada 30 Desember 2023 tanpa adanya Surat Jalan / Bill of Lading (BL). Barang fisik masih berada di gudang PT NDL sehingga kewajiban pelaksanaan belum terpenuhi (melanggar PSAK 72).",
+        assertion: "Asersi Terlanggar: Keterjadian (Occurrence) — Pengakuan Pendapatan Prematur / Fiktif.",
+        nodeStatuses: { 1: "valid", 2: "valid", 3: "danger", 4: "danger", 5: "danger" },
+        failedNode: 3,
+        faultBanner: "⚠ TRX-03: SENSOR PENGIRIMAN GAGAL — FAKTUR TANPA SURAT JALAN / BL (PSAK 72)",
+        relatedAje: "AJE-02"
+      },
+      {
+        id: 4,
+        code: "TRX-04",
+        customer: "PT Cahaya Prima",
+        product: "40 unit Genset Diesel D (@ Rp15.000.000)",
+        bookValue: "Rp0 (Dicatat Jan 2024)",
+        auditValue: "Rp600.000.000",
+        variance: "-Rp600.000.000 (Understatement)",
+        status: "warn",
+        statusBadge: "CUTOFF DELAY // UNDERSTATEMENT",
+        docs: ["SO-9088 (27/12/23)", "BL-8855 (Terkirim 30/12/23)", "SI-7725 (Dicatat 03/01/24)"],
+        diagnosis: "Sensor Pisah Batas (Cutoff) terhambat. Berdasarkan BL-8855, 40 unit Genset Diesel D telah dikirim dan diterima pelanggan pada 30 Desember 2023 (syarat FOB Shipping Point), namun bagian penagihan baru menerbitkan dan mencatat faktur SI-7725 pada 3 Januari 2024.",
+        assertion: "Asersi Terlanggar: Pisah Batas (Cutoff) & Kelengkapan (Completeness) Tahun 2023.",
+        nodeStatuses: { 1: "valid", 2: "valid", 3: "valid", 4: "warn", 5: "warn" },
+        failedNode: 4,
+        faultBanner: "⚠ TRX-04: CUTOFF DELAY — BARANG TERKIRIM 30 DES 2023, FAKTUR DICATAT 3 JAN 2024",
+        relatedAje: "AJE-03"
+      },
+      {
+        id: 5,
+        code: "TRX-05",
+        customer: "PT Fiktif Buana Mandiri",
+        product: "120 unit Pompa Sentrifugal A (@ Rp5.000.000)",
+        bookValue: "Rp600.000.000",
+        auditValue: "Rp0",
+        variance: "+Rp600.000.000 (Overstatement)",
+        status: "danger",
+        statusBadge: "SA 240 FRAUD // KONFIRMASI RTS",
+        docs: ["SO-9115 (20/12/23)", "BL-8845 (22/12/23)", "SI-7712 (22/12/23)", "Konfirmasi K-999: Return to Sender"],
+        diagnosis: "Indikasi kuat kecurangan pelaporan keuangan (SA 240 Fraud). Otorisasi pesanan dibuat sepihak oleh salesman tanpa persetujuan kredit formal, dan surat konfirmasi positif piutang K-999 kembali berstatus Return to Sender (alamat pelanggan fiktif).",
+        assertion: "Asersi Terlanggar: Keterjadian (Occurrence) & Hak dan Kewajiban (Rights & Obligations).",
+        nodeStatuses: { 1: "danger", 2: "danger", 3: "danger", 4: "danger", 5: "danger" },
+        failedNode: 2,
+        faultBanner: "⚠ TRX-05: INFILTRASI PELANGGAN FIKTIF (SA 240) — OTORISASI SEPIHAK & KONFIRMASI RTS",
+        relatedAje: "AJE-04"
+      }
+    ];
+
+    const proposedAjes = [
+      {
+        ajeNo: "AJE-01",
+        sampleId: 2,
+        sampleCode: "TRX-02",
+        targetNode: 4,
+        debitAcc: "4110 - Pendapatan Penjualan",
+        creditAcc: "1120 - Piutang Usaha (CV Mega Perkasa)",
+        memo: "Koreksi markup faktur SI-7715: 50 unit Motor Induksi B selisih harga Rp1.300.000/unit (Rp8,5 jt vs Rp7,2 jt).",
+        debit: "65.000.000",
+        credit: "65.000.000"
+      },
+      {
+        ajeNo: "AJE-02",
+        sampleId: 3,
+        sampleCode: "TRX-03",
+        targetNode: 3,
+        debitAcc: "4110 - Pendapatan Penjualan",
+        creditAcc: "1120 - Piutang Usaha (PT Samudra Logam)",
+        memo: "Pembatalan pengakuan pendapatan prematur / sham sale SI-7720 tanpa dokumen pengiriman (Surat Jalan / BL).",
+        debit: "960.000.000",
+        credit: "960.000.000"
+      },
+      {
+        ajeNo: "AJE-03",
+        sampleId: 4,
+        sampleCode: "TRX-04",
+        targetNode: 4,
+        debitAcc: "1120 - Piutang Usaha (PT Cahaya Prima)",
+        creditAcc: "4110 - Pendapatan Penjualan",
+        memo: "Koreksi pisah batas (cutoff): pengakuan penjualan 40 unit Genset Diesel D terkirim 30 Des 2023 via BL-8855.",
+        debit: "600.000.000",
+        credit: "600.000.000"
+      },
+      {
+        ajeNo: "AJE-04",
+        sampleId: 5,
+        sampleCode: "TRX-05",
+        targetNode: 2,
+        debitAcc: "4110 - Pendapatan Penjualan",
+        creditAcc: "1120 - Piutang Usaha (PT Fiktif Buana Mandiri)",
+        memo: "Pembalikan piutang pelanggan fiktif (SA 240) otorisasi sepihak salesman; konfirmasi K-999 Return to Sender.",
+        debit: "600.000.000",
+        credit: "600.000.000"
+      },
+      {
+        ajeNo: "AJE-05",
+        sampleId: null,
+        sampleCode: "ESTIMASI 5%",
+        targetNode: 5,
+        debitAcc: "1129 - Penyisihan Penurunan Nilai Piutang",
+        creditAcc: "6200 - Beban Kerugian Piutang / Operasional",
+        memo: "Penyesuaian cadangan kerugian penurunan nilai 5% atas koreksi bersih piutang -Rp1.025.000.000 (saldo auditan Rp23,475 M).",
+        debit: "51.250.000",
+        credit: "51.250.000"
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT & UI CONTROLLERS
+    // =========================================================================
+    let activeSampleId = 1;
+    let activeAjeNo = null;
+
+    function initApp() {
+      renderSampleTabs();
+      selectSample(1, false);
+      renderAjeTable();
+      resetEngineView();
+    }
+
+    // 1. GLOBAL MODE SWITCHER
+    function setGlobalMode(mode) {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.className = "mode-btn px-3 py-2 rounded-md text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-blueprint-800";
+      });
+
+      if (mode === 'normal') {
+        document.getElementById('modeBtnNormal').className = "mode-btn px-3 py-2 rounded-md text-xs font-semibold transition-all bg-sky-600 text-white shadow-lg shadow-sky-600/30";
+        resetEngineView();
+      } else if (mode === 'anomaly') {
+        document.getElementById('modeBtnAnomaly').className = "mode-btn px-3 py-2 rounded-md text-xs font-semibold transition-all bg-rose-600 text-white shadow-lg shadow-rose-600/30";
+        selectSample(3, true); // Highlight critical anomaly TRX-03 by default
+      } else if (mode === 'balance') {
+        document.getElementById('modeBtnBalance').className = "mode-btn px-3 py-2 rounded-md text-xs font-semibold transition-all bg-emerald-600 text-white shadow-lg shadow-emerald-600/30";
+        const toggle = document.getElementById('ajeToggle');
+        toggle.checked = true;
+        toggleAjeImpact();
+        selectNode(5);
+      }
+    }
+
+    // 2. SVG ENGINE CONTROLS (VOUCHING, TRACING, RESET, NODE CLICK)
+    function runAuditDirection(direction) {
+      const flowPath = document.getElementById('activeFlowPath');
+      const vouchVec = document.getElementById('vouchingVector');
+      const traceVec = document.getElementById('tracingVector');
+      const faultCallout = document.getElementById('faultCallout');
+      faultCallout.style.display = 'none';
+
+      // Reset node pulses
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`pulse-${i}`).setAttribute('opacity', '0');
+      }
+
+      if (direction === 'vouching') {
+        flowPath.setAttribute('stroke', '#f43f5e');
+        flowPath.setAttribute('class', 'pipe-flow-vouching');
+        flowPath.removeAttribute('marker-end');
+        flowPath.setAttribute('marker-start', 'url(#arrowRose)');
+
+        vouchVec.setAttribute('opacity', '1');
+        traceVec.setAttribute('opacity', '0.2');
+
+        document.getElementById('engineStatusTitle').innerText = "SIMULASI AKTIF: VOUCHING TEST (GL & SUB-LEDGER ➔ DOKUMEN SUMBER)";
+        document.getElementById('engineStatusTitle').className = "text-sm font-bold text-rose-400 font-mono mt-0.5";
+        document.getElementById('badgeSub').innerText = "ARAH PENGUJIAN: VOUCHING (ARENS BAB 14)";
+        document.getElementById('badgeMain').innerText = "Menelusuri balik dari Buku Besar (4110/1120) ke Faktur (SI), Surat Jalan (BL), dan Order (SO) untuk mendeteksi Overstatement / Penjualan Fiktif (TRX-02, TRX-03, TRX-05).";
+
+        [5, 4, 3, 2, 1].forEach(id => {
+          const p = document.getElementById(`pulse-${id}`);
+          p.setAttribute('stroke', '#f43f5e');
+          p.setAttribute('opacity', '0.85');
+        });
+      } else if (direction === 'tracing') {
+        flowPath.setAttribute('stroke', '#10b981');
+        flowPath.setAttribute('class', 'pipe-flow-tracing');
+        flowPath.removeAttribute('marker-start');
+        flowPath.setAttribute('marker-end', 'url(#arrowEmerald)');
+
+        vouchVec.setAttribute('opacity', '0.2');
+        traceVec.setAttribute('opacity', '1');
+
+        document.getElementById('engineStatusTitle').innerText = "SIMULASI AKTIF: TRACING TEST (SURAT JALAN / BL ➔ GENERAL LEDGER)";
+        document.getElementById('engineStatusTitle').className = "text-sm font-bold text-emerald-400 font-mono mt-0.5";
+        document.getElementById('badgeSub').innerText = "ARAH PENGUJIAN: TRACING (ARENS BAB 14)";
+        document.getElementById('badgeMain').innerText = "Menelusuri maju dari dokumen pengiriman fisik (Surat Jalan / BL) ke Faktur (SI) dan Buku Besar untuk menguji Kelengkapan (Completeness) & Pisah Batas (mendeteksi Understatement TRX-04).";
+
+        [3, 4, 5].forEach(id => {
+          const p = document.getElementById(`pulse-${id}`);
+          p.setAttribute('stroke', '#10b981');
+          p.setAttribute('opacity', '0.85');
+        });
+      }
+    }
+
+    function resetEngineView() {
+      const flowPath = document.getElementById('activeFlowPath');
+      flowPath.setAttribute('stroke', '#38bdf8');
+      flowPath.setAttribute('class', 'pipe-flow-normal');
+      flowPath.removeAttribute('marker-start');
+      flowPath.setAttribute('marker-end', 'url(#arrowSky)');
+
+      document.getElementById('vouchingVector').setAttribute('opacity', '0.5');
+      document.getElementById('tracingVector').setAttribute('opacity', '0.5');
+      document.getElementById('faultCallout').style.display = 'none';
+
+      // Default node visual colors
+      const defaultColors = { 1: '#38bdf8', 2: '#f59e0b', 3: '#10b981', 4: '#f59e0b', 5: '#38bdf8' };
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`top-${i}`).setAttribute('stroke', defaultColors[i]);
+        document.getElementById(`top-${i}`).classList.remove('hazard-blink');
+        document.getElementById(`pulse-${i}`).setAttribute('opacity', '0');
+      }
+
+      document.getElementById('engineStatusTitle').innerText = "MODE: ALUR PENGENDALIAN NORMAL — KLIK NODE UNTUK INSPEKSI MEKANIS";
+      document.getElementById('engineStatusTitle').className = "text-sm font-bold text-sky-400 font-mono mt-0.5";
+      document.getElementById('badgeSub').innerText = "TELEMETRI SENSOR AKTIF";
+      document.getElementById('badgeMain').innerText = "Sistem siap. Pilih Node 1–5, jalankan Vouching/Tracing, atau inspeksi sampel TRX-01 s.d. TRX-05.";
+    }
+
+    function selectNode(nodeId) {
+      const node = controlNodes[nodeId];
+      if (!node) return;
+
+      // Highlight pulse on selected node
+      for (let i = 1; i <= 5; i++) {
+        const p = document.getElementById(`pulse-${i}`);
+        p.setAttribute('opacity', i === nodeId ? '0.9' : '0');
+      }
+
+      const colorMap = { valid: '#10b981', warn: '#f59e0b', danger: '#f43f5e' };
+      const pulseEl = document.getElementById(`pulse-${nodeId}`);
+      pulseEl.setAttribute('stroke', colorMap[node.statusType]);
+
+      document.getElementById('nodeBadgeNum').innerText = `NODE 0${node.id}`;
+      document.getElementById('nodeDetailDesc').innerHTML = `<strong class="text-white">${node.name}:</strong> ${node.role} <span class="text-slate-400">|</span> <span class="text-sky-300">${node.finding}</span>`;
+
+      const statusEl = document.getElementById('nodeControlStatus');
+      statusEl.innerText = `STATUS: ${node.statusLabel}`;
+      if (node.statusType === 'danger') {
+        statusEl.className = "font-mono text-[11px] px-2.5 py-1 rounded bg-rose-950 border border-rose-500/50 text-rose-300 font-bold shrink-0";
+      } else if (node.statusType === 'warn') {
+        statusEl.className = "font-mono text-[11px] px-2.5 py-1 rounded bg-amber-950 border border-amber-500/50 text-amber-300 font-bold shrink-0";
+      } else {
+        statusEl.className = "font-mono text-[11px] px-2.5 py-1 rounded bg-emerald-950 border border-emerald-500/50 text-emerald-300 font-bold shrink-0";
+      }
+
+      document.getElementById('badgeSub').innerText = `INSPEKSI ${node.name.toUpperCase()}`;
+      document.getElementById('badgeMain').innerText = `Asersi Utama: ${node.assertion} — ${node.finding}`;
+    }
+
+    // 3. TELEMETRY & REAL-TIME AJE IMPACT CALCULATOR
+    function toggleAjeImpact() {
+      const isApplied = document.getElementById('ajeToggle').checked;
+      const badge = document.getElementById('auditStateBadge');
+      const salesVal = document.getElementById('salesDisplayVal');
+      const salesTag = document.getElementById('salesTag');
+      const salesBar = document.getElementById('salesProgressBar');
+
+      const arVal = document.getElementById('arDisplayVal');
+      const arTag = document.getElementById('arTag');
+      const arBar = document.getElementById('arProgressBar');
+      const allowanceVal = document.getElementById('allowanceVal');
+
+      if (isApplied) {
+        badge.innerText = "POST-AJE (SALDO AUDITAN)";
+        badge.className = "px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+
+        salesVal.innerText = "Rp183.975.000.000";
+        salesVal.className = "text-base sm:text-lg font-mono font-bold text-emerald-400 transition-all";
+        salesTag.innerText = "SALDO AUDITAN";
+        salesTag.className = "text-[10px] font-mono text-emerald-400 font-bold";
+        salesBar.className = "bg-emerald-500 h-full transition-all duration-500";
+        salesBar.style.width = "99.45%";
+
+        arVal.innerText = "Rp23.475.000.000";
+        arVal.className = "text-base sm:text-lg font-mono font-bold text-emerald-400 transition-all";
+        arTag.innerText = "SALDO AUDITAN";
+        arTag.className = "text-[10px] font-mono text-emerald-400 font-bold";
+        arBar.className = "bg-emerald-500 h-full transition-all duration-500";
+        arBar.style.width = "95.82%";
+
+        allowanceVal.innerText = "Rp1.173.750.000 (Auditan -AJE 05)";
+        allowanceVal.className = "font-mono font-semibold text-emerald-400";
+      } else {
+        badge.innerText = "PRE-AUDIT (UNADJUSTED)";
+        badge.className = "px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+
+        salesVal.innerText = "Rp185.000.000.000";
+        salesVal.className = "text-base sm:text-lg font-mono font-bold text-white transition-all";
+        salesTag.innerText = "SALDO BUKU";
+        salesTag.className = "text-[10px] font-mono text-amber-400";
+        salesBar.className = "bg-amber-500 h-full transition-all duration-500";
+        salesBar.style.width = "100%";
+
+        arVal.innerText = "Rp24.500.000.000";
+        arVal.className = "text-base sm:text-lg font-mono font-bold text-white transition-all";
+        arTag.innerText = "SALDO BUKU";
+        arTag.className = "text-[10px] font-mono text-amber-400";
+        arBar.className = "bg-amber-500 h-full transition-all duration-500";
+        arBar.style.width = "100%";
+
+        allowanceVal.innerText = "Rp1.225.000.000 (Buku)";
+        allowanceVal.className = "font-mono font-semibold text-slate-200";
+      }
+    }
+
+    // 4. SAMPLE INSPECTION WORKBENCH (TRX-01 .. TRX-05)
+    function renderSampleTabs() {
+      const container = document.getElementById('sampleTabsContainer');
+      container.innerHTML = sampleTransactions.map(trx => {
+        const dotColor = trx.status === 'valid' ? 'bg-emerald-500' : (trx.status === 'warn' ? 'bg-amber-500' : 'bg-rose-500');
+        return `
+          <button id="sampleTab-${trx.id}" onclick="selectSample(${trx.id}, true)"
+            class="text-left p-3 rounded-lg border transition-all bg-blueprint-950 border-blueprint-700 hover:border-sky-500/60">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-xs font-bold text-sky-400">${trx.code}</span>
+              <span class="w-2.5 h-2.5 rounded-full ${dotColor}"></span>
+            </div>
+            <div class="text-xs font-bold text-white truncate">${trx.customer}</div>
+            <div class="text-[11px] font-mono text-slate-400 mt-0.5">${trx.variance}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSample(sampleId, mapToDiagram = true) {
+      activeSampleId = sampleId;
+      const trx = sampleTransactions.find(t => t.id === sampleId);
+      if (!trx) return;
+
+      // Update Tab Active Styling
+      sampleTransactions.forEach(item => {
+        const tab = document.getElementById(`sampleTab-${item.id}`);
+        if (item.id === sampleId) {
+          tab.className = "text-left p-3 rounded-lg border-2 transition-all bg-blueprint-800 border-sky-400 shadow-lg shadow-sky-500/15";
+        } else {
+          tab.className = "text-left p-3 rounded-lg border transition-all bg-blueprint-950 border-blueprint-700 hover:border-sky-500/60 opacity-80 hover:opacity-100";
+        }
+      });
+
+      // Render Detail Card
+      const badgeStyles = {
+        valid: "bg-emerald-500/15 border-emerald-500/40 text-emerald-300",
+        warn: "bg-amber-500/15 border-amber-500/40 text-amber-300",
+        danger: "bg-rose-500/15 border-rose-500/40 text-rose-300"
+      };
+      const varianceColor = trx.status === 'valid' ? 'text-emerald-400' : (trx.status === 'warn' ? 'text-amber-400' : 'text-rose-400');
+
+      document.getElementById('sampleDetailCard').innerHTML = `
+        <div class="lg:col-span-5 space-y-3 border-b lg:border-b-0 lg:border-r border-blueprint-800 pb-3 lg:pb-0 lg:pr-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-sm font-extrabold text-sky-400">${trx.code} — ${trx.customer}</span>
+            <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold ${badgeStyles[trx.status]}">
+              ${trx.statusBadge}
+            </span>
+          </div>
+          <div class="text-xs text-slate-300">
+            <span class="text-slate-400">Komoditas:</span> <strong class="text-white">${trx.product}</strong>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 bg-blueprint-900 p-2.5 rounded-lg border border-blueprint-800 font-mono text-xs">
+            <div>
+              <div class="text-[10px] text-slate-400">Nilai Buku</div>
+              <div class="font-bold text-white mt-0.5">${trx.bookValue}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">Nilai Auditan</div>
+              <div class="font-bold text-emerald-400 mt-0.5">${trx.auditValue}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">Selisih Audit</div>
+              <div class="font-bold ${varianceColor} mt-0.5">${trx.variance}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[10px] font-mono uppercase text-slate-400 mb-1.5">Jejak Dokumen Sumber (Audit Trail)</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${trx.docs.map(doc => `
+                <span class="px-2 py-1 rounded bg-blueprint-900 border border-blueprint-700 font-mono text-[11px] text-slate-200">
+                  ${doc}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="text-[10px] font-mono uppercase text-sky-400 mb-1">Diagnosa Mekanis & Pengujian Substantif</div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${trx.diagnosis}</p>
+          </div>
+
+          <div class="bg-blueprint-900/90 border border-blueprint-700 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-mono uppercase text-amber-400">Evaluasi Asersi Arens Bab 14</div>
+              <div class="text-xs font-semibold text-white mt-0.5">${trx.assertion}</div>
+            </div>
+            ${trx.relatedAje ? `
+              <button onclick="highlightAjeRow('${trx.relatedAje}')" class="px-3 py-1.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 hover:bg-sky-500/30 font-mono text-xs font-bold shrink-0">
+                LIHAT ${trx.relatedAje} &darr;
+              </button>
+            ` : `
+              <span class="px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[11px] shrink-0">
+                TIDAK PERLU AJE
+              </span>
+            `}
+          </div>
+        </div>
+      `;
+
+      // Map Transaction Status to Isometric SVG Diagram
+      if (mapToDiagram) {
+        applySampleToDiagram(trx);
+      }
+    }
+
+    function applySampleToDiagram(trx) {
+      const colorMap = { valid: '#10b981', warn: '#f59e0b', danger: '#f43f5e' };
+      const flowPath = document.getElementById('activeFlowPath');
+      const faultCallout = document.getElementById('faultCallout');
+
+      // Update each node's color & pulse based on transaction outcome
+      for (let i = 1; i <= 5; i++) {
+        const state = trx.nodeStatuses[i];
+        const hex = colorMap[state];
+        const topPoly = document.getElementById(`top-${i}`);
+        const pulse = document.getElementById(`pulse-${i}`);
+
+        topPoly.setAttribute('stroke', hex);
+        pulse.setAttribute('stroke', hex);
+
+        if (state === 'danger') {
+          topPoly.classList.add('hazard-blink');
+          pulse.setAttribute('opacity', '0.95');
+        } else if (state === 'warn') {
+          topPoly.classList.remove('hazard-blink');
+          pulse.setAttribute('opacity', '0.75');
+        } else {
+          topPoly.classList.remove('hazard-blink');
+          pulse.setAttribute('opacity', '0');
+        }
+      }
+
+      // Pipeline color & Fault Banner
+      const mainHex = colorMap[trx.status];
+      flowPath.setAttribute('stroke', mainHex);
+      flowPath.setAttribute('class', 'pipe-flow-normal');
+      flowPath.removeAttribute('marker-start');
+      flowPath.setAttribute('marker-end', trx.status === 'valid' ? 'url(#arrowEmerald)' : (trx.status === 'danger' ? 'url(#arrowRose)' : 'url(#arrowSky)'));
+
+      if (trx.faultBanner) {
+        faultCallout.style.display = 'block';
+        document.getElementById('faultText').textContent = trx.faultBanner;
+        document.getElementById('faultBox').setAttribute('stroke', mainHex);
+      } else {
+        faultCallout.style.display = 'none';
+      }
+
+      document.getElementById('engineStatusTitle').innerText = `SIMULASI SAMPEL ${trx.code}: ${trx.customer.toUpperCase()} (${trx.statusBadge})`;
+      document.getElementById('engineStatusTitle').className = `text-sm font-bold font-mono mt-0.5 ${trx.status === 'valid' ? 'text-emerald-400' : (trx.status === 'warn' ? 'text-amber-400' : 'text-rose-400')}`;
+      document.getElementById('badgeSub').innerText = `PEMETAAN ANATOMI: ${trx.code}`;
+      document.getElementById('badgeMain').innerText = `${trx.customer} — ${trx.variance}. ${trx.assertion}`;
+
+      if (trx.failedNode) {
+        selectNode(trx.failedNode);
+      }
+    }
+
+    // 5. PROPOSED AJES MATRIX TABLE & CROSS-LINKING
+    function renderAjeTable() {
+      const tbody = document.getElementById('ajeTableBody');
+      tbody.innerHTML = proposedAjes.map(row => `
+        <tr id="ajeRow-${row.ajeNo}" onclick="inspectAjeRow('${row.ajeNo}')"
+          class="cursor-pointer transition-colors hover:bg-blueprint-800/80">
+          <td class="py-3.5 px-4 font-mono font-bold text-sky-400 align-top">${row.ajeNo}</td>
+          <td class="py-3.5 px-4 align-top">
+            <span class="px-2 py-0.5 rounded bg-blueprint-950 border border-blueprint-700 font-mono text-[11px] font-semibold text-amber-300">
+              ${row.sampleCode}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 align-top">
+            <div class="font-semibold text-white">${row.debitAcc}</div>
+            <div class="text-slate-300 pl-5 mt-0.5">${row.creditAcc}</div>
+            <div class="text-xs text-slate-400 mt-1 italic">(${row.memo})</div>
+          </td>
+          <td class="py-3.5 px-4 text-right font-mono font-semibold text-slate-200 align-top">${row.debit}</td>
+          <td class="py-3.5 px-4 text-right font-mono font-semibold text-slate-200 align-top pt-8">${row.credit}</td>
+        </tr>
+      `).join('');
+    }
+
+    function inspectAjeRow(ajeNo) {
+      activeAjeNo = ajeNo;
+      const aje = proposedAjes.find(a => a.ajeNo === ajeNo);
+      if (!aje) return;
+
+      // Highlight Table Row
+      proposedAjes.forEach(item => {
+        const tr = document.getElementById(`ajeRow-${item.ajeNo}`);
+        if (item.ajeNo === ajeNo) {
+          tr.className = "cursor-pointer transition-colors bg-sky-950/60 border-l-4 border-l-sky-400";
+        } else {
+          tr.className = "cursor-pointer transition-colors hover:bg-blueprint-800/80";
+        }
+      });
+
+      // Cross-highlight Sample & Diagram Node
+      if (aje.sampleId) {
+        selectSample(aje.sampleId, true);
+      } else {
+        selectNode(aje.targetNode);
+      }
+
+      // Smooth scroll up to visualizer
+      document.getElementById('anatomySvg').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function highlightAjeRow(ajeNo) {
+      inspectAjeRow(ajeNo);
+      const tr = document.getElementById(`ajeRow-${ajeNo}`);
+      if (tr) {
+        tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

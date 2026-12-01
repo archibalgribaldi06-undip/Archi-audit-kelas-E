@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Living Book 3D: Audit Siklus Penjualan PT NDL (Arens Bab 14)</title>
+  <style>
+    :root {
+      --bg-desk: #0f172a;
+      --book-cover: #1e293b;
+      --page-left: #f8fafc;
+      --page-right: #f1f5f9;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --success: #10b981;
+      --border-page: #cbd5e1;
+      --shadow-paper: rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-desk);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      perspective: 1600px;
+    }
+
+    /* Desk Navigation & Header */
+    .desk-header {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .badge-rig {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 20px;
+      color: #38bdf8;
+      font-weight: 600;
+      font-family: monospace;
+    }
+
+    .btn-mode {
+      background: #334155;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-mode:hover {
+      background: #475569;
+    }
+
+    /* 3D Living Book Container */
+    .book-wrapper {
+      width: 100%;
+      max-width: 1100px;
+      height: 640px;
+      background: var(--book-cover);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      position: relative;
+    }
+
+    .book-pages {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.12);
+    }
+
+    /* Center Spine Seam */
+    .book-pages::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 28px;
+      transform: translateX(-50%);
+      background: linear-gradient(to right, 
+        rgba(0,0,0,0.18) 0%, 
+        rgba(0,0,0,0.02) 40%, 
+        rgba(0,0,0,0.02) 60%, 
+        rgba(0,0,0,0.18) 100%);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Facing Page Specs */
+    .page {
+      padding: 32px 36px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .page-left {
+      background: var(--page-left);
+      border-right: 1px solid var(--border-page);
+    }
+
+    .page-right {
+      background: var(--page-right);
+      transform-style: preserve-3d;
+    }
+
+    /* Typography & Annotations */
+    .chapter-tag {
+      font-size: 11px;
+      font-family: monospace;
+      color: var(--primary);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    h2 {
+      font-size: 20px;
+      color: var(--text-dark);
+      margin: 4px 0 12px;
+    }
+
+    p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .formula-card {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+      margin: 12px 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .sticky-note {
+      background: #fef08a;
+      color: #854d0e;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      box-shadow: 2px 3px 6px rgba(0,0,0,0.1);
+      margin-top: auto;
+      border-left: 4px solid #eab308;
+      line-height: 1.4;
+    }
+
+    /* 3D Pop-Up Cardboard Rig */
+    .popup-bench {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08);
+      position: relative;
+      margin-bottom: 16px;
+      transform: translateZ(20px);
+      transition: transform 0.3s ease;
+    }
+
+    .popup-bench:hover {
+      transform: translateZ(35px);
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
+    }
+
+    .popup-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-family: monospace;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    /* Flap "Predict Then Reveal" */
+    .flap-container {
+      background: #e2e8f0;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      margin-top: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .flap-tab {
+      background: #cbd5e1;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    .flap-content {
+      padding: 14px;
+      font-size: 13px;
+      color: #1e293b;
+      display: none;
+      background: #ffffff;
+      line-height: 1.5;
+      border-top: 1px solid #cbd5e1;
+    }
+
+    .flap-container.open .flap-content {
+      display: block;
+      animation: unfold 0.3s ease forwards;
+    }
+
+    @keyframes unfold {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Sliders & Inputs */
+    .slider-group {
+      margin: 12px 0;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    /* Navigation Bar */
+    .book-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 1100px;
+      margin-top: 16px;
+    }
+
+    .btn-nav {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-nav:disabled {
+      background: #334155;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    .btn-nav:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    .chapter-indicator {
+      color: #94a3b8;
+      font-size: 13px;
+      font-family: monospace;
+    }
+
+    /* Fullscreen Teacher Mode */
+    .fullscreen-mode {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      z-index: 9999;
+      border-radius: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Desk Rig Navigation -->
+  <div class="desk-header">
+    <div class="badge-rig">LIVING BOOK // ARENS AUDITING CH 14 // PT NDL</div>
+    <button class="btn-mode" onclick="toggleTeacherMode()">📽️ Mode Pengajar (Fullscreen)</button>
+  </div>
+
+  <!-- 3D Book Frame -->
+  <div class="book-wrapper" id="livingBook">
+    <div class="book-pages">
+      
+      <!-- Facing Left Page (Theory & Framework) -->
+      <div class="page page-left" id="pageLeft">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Facing Right Page (Interactive Pop-Up Lab) -->
+      <div class="page page-right" id="pageRight">
+        <!-- Rendered by JS -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Page Turner Controls -->
+  <div class="book-controls">
+    <button class="btn-nav" id="btnPrev" onclick="prevChapter()" disabled>← Bab Sebelumnya</button>
+    <div class="chapter-indicator" id="chapterStatus">BAB 1 / 5</div>
+    <button class="btn-nav" id="btnNext" onclick="nextChapter()">Bab Selanjutnya →</button>
+  </div>
+
+  <script>
+    // Audio Synth via Web Audio API (Zero External CDNs)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTactileSound(type) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'turn') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.12);
+      } else if (type === 'flap') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.08);
+      }
+    }
+
+    // Chapters Repository
+    let currentChapter = 1;
+    const chapters = {
+      1: {
+        tag: "BAB 1: FENOMENA AUDIT & ANATOMI SIKLUS",
+        title: "Teka-Teki Neraca Saldo Seimbang",
+        theory: `
+          <p>Pada tanggal 31 Desember 2023, auditor memeriksa neraca saldo PT Nusantara Distribusi Logistik. Akun kontrol Buku Besar Piutang Usaha (Rp24.500.000.000) tepat cocok dengan penjumlahan Buku Pembantu (*sub-ledger*). Selisih rekonsiliasi matematis adalah <strong>Rp0</strong>.</p>
+          <p>Namun, dalam kerangka kerja <strong>Alvin A. Arens et al. (Chapter 14)</strong>, kesesuaian matematis (*detail tie-in*) tidak membuktikan bahwa transaksi tersebut benar-benar terjadi atau dicatat dengan benar.</p>
+          <div class="formula-card">
+            <strong>Formula Risiko Audit (Arens Model):</strong><br>
+            <code>PDR = AAR / (IR × CR)</code><br>
+            <small>Kecocokan saldo awal hanya menenangkan asersi mekanis, bukan risiko kecurangan atau salah saji keterjadian.</small>
+          </div>
+          <div class="sticky-note">
+            📌 <strong>Catatan Tepi Auditor:</strong><br>
+            8 Fungsi Bisnis utama siklus penjualan mencakup pemrosesan pesanan, persetujuan kredit, pengiriman barang fisik, penagihan pelanggan, hingga penerimaan kas.
+          </div>
+        `,
+        lab: `
+          <div class="popup-bench">
+            <span class="popup-badge" style="background:#e0f2fe; color:#0284c7;">MODEL 3D POP-UP: POPULASI SIKLUS PENJUALAN</span>
+            <div style="font-size: 13px; color:#334155; line-height: 1.5;">
+              <strong>Saldo Tercatat Buku:</strong><br>
+              • Penjualan Kotor (4110): <strong>Rp185.000.000.000</strong><br>
+              • Piutang Usaha (1120): <strong>Rp24.500.000.000</strong><br>
+              • Penyisihan Kerugian (1129): <strong>Rp1.225.000.000 (5%)</strong>
+            </div>
+          </div>
+
+          <div class="flap-container" onclick="toggleFlap(this)">
+            <div class="flap-tab">
+              <span>❓ TEBAK: APAKAH KECOCOKAN SALDO MEMBUKTIKAN BEBAS SALAH SAJI?</span>
+              <span>▼ BUKA FLAP</span>
+            </div>
+            <div class="flap-content">
+              <strong>TIDAK! (Miskonsepsi Umum Mahasiswa).</strong><br>
+              Pencocokan buku besar dan buku pembantu hanya menguji asersi <em>Detail Tie-in</em>. Jika salesman mencatat faktur fiktif ke jurnal dan buku pembantu secara simultan, keduanya tetap seimbang sempurna, tetapi asersi <em>Keterjadian (Occurrence)</em> gagal total!
+            </div>
+          </div>
+        `
+      },
+      2: {
+        tag: "BAB 2: KATUP KREDIT & VERIFIKASI PENGIRIMAN FISIK",
+        title: "Kegagalan Otorisasi & Penjualan Fiktif",
+        theory: `
+          <p>Pengendalian internal yang dirancang efektif mewajibkan pesanan disetujui plafon kreditnya sebelum barang disiapkan, serta faktur hanya boleh diterbitkan jika terdapat Surat Jalan (*Bill of Lading*) resmi.</p>
+          <p>Di PT NDL, pengujian <strong>TRX-02 (CV Mega Perkasa)</strong> mengungkap bypass plafon kredit serta penetapan harga faktur Rp8.500.000/unit (markup Rp1.300.000 di atas daftar harga resmi Rp7.200.000).</p>
+          <p>Sementara pada <strong>TRX-03 (PT Samudra Logam)</strong>, faktur Rp960.000.000 dibukukan tanpa adanya fisik pengiriman barang (*sham sale*).</p>
+          <div class="sticky-note">
+            ⚠️ <strong>Pelanggaran Standar Akuntansi:</strong><br>
+            PSAK 72 / IFRS 15 melarang pengakuan pendapatan sebelum kewajiban pelaksanaan (*performance obligation*) dipenuhi melalui penyerahan kendali fisik barang.
+          </div>
+        `,
+        lab: `
+          <div class="popup-bench">
+            <span class="popup-badge" style="background:#fee2e2; color:#ef4444;">SIMULASI LAB: INTERAKTIF HARGA CV MEGA PERKASA</span>
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>Harga Faktur per Unit (50 unit Motor Induksi B):</span>
+                <span id="txtPrice" style="color:#0284c7; font-weight:bold;">Rp8.500.000</span>
+              </div>
+              <input type="range" min="7200000" max="9000000" step="100000" value="8500000" oninput="calcPricing(this.value)">
+            </div>
+            <div style="font-size:12.5px; color:#475569; margin-top:8px;" id="pricingOutput">
+              Daftar Harga Resmi: Rp7.200.000/unit<br>
+              Total Salah Saji (Overstatement): <strong style="color:#ef4444;">Rp65.000.000</strong>
+            </div>
+          </div>
+
+          <div class="flap-container" onclick="toggleFlap(this)">
+            <div class="flap-tab">
+              <span>🔍 TEBAK: DOKUMEN APA YANG MEMVALIDASI KETERJADIAN?</span>
+              <span>▼ BUKA FLAP</span>
+            </div>
+            <div class="flap-content">
+              <strong>SURAT JALAN / BILL OF LADING!</strong><br>
+              Pada transaksi TRX-03, ketiadaan Surat Jalan membuktikan bahwa barang belum pernah dikirimkan. Penjualan Rp960.000.000 wajib dieliminasi penuh melalui jurnal penyesuaian (AJE-02).
+            </div>
+          </div>
+        `
+      },
+      3: {
+        tag: "BAB 3: PISAH BATAS (*CUTOFF*) & DETEKSI FRAUD SA 240",
+        title: "Pergeseran Waktu & Debitur Siluman",
+        theory: `
+          <p>Asersi <strong>Pisah Batas (*Cutoff*)</strong> menjamin bahwa transaksi dicatat pada periode akuntansi yang tepat. Pada <strong>TRX-04 (PT Cahaya Prima)</strong>, 40 unit Genset terkirim 30 Desember 2023, namun faktur baru dicatat 3 Januari 2024 (*understatement* Rp600.000.000).</p>
+          <p>Pada <strong>TRX-05 (PT Fiktif Buana Mandiri)</strong>, oknum salesman membuat pesanan fiktif senilai Rp600.000.000. Konfirmasi audit K-999 dikembalikan kantor pos dengan status <em>Return to Sender</em>.</p>
+          <div class="formula-card">
+            <strong>Standar Audit 240 (Tanggung Jawab Auditor Terkait Kecurangan):</strong><br>
+            Auditor wajib memelihara skeptisisme profesional dan memperluas pengujian bila teridentifikasi indikasi kecurangan manajemen atau karyawan.
+          </div>
+        `,
+        lab: `
+          <div class="popup-bench">
+            <span class="popup-badge" style="background:#fef3c7; color:#d97706;">INVESTIGASI SAMPEL TRX-04 & TRX-05</span>
+            <div style="font-size:13px; color:#1e293b; line-height:1.6;">
+              <strong>TRX-04: PT Cahaya Prima</strong><br>
+              • Tanggal Kirim Fisik: 30 Des 2023 (BL-8855)<br>
+              • Tanggal Catat Jurnal: 03 Jan 2024 (SI-7725)<br>
+              • Status: <strong style="color:#ef4444;">Pisah Batas Terlambat (-Rp600.000.000)</strong><br><br>
+              <strong>TRX-05: PT Fiktif Buana Mandiri</strong><br>
+              • Konfirmasi K-999: Return to Sender (RTS)<br>
+              • Status: <strong style="color:#ef4444;">Debitur Fiktif (+Rp600.000.000)</strong>
+            </div>
+          </div>
+
+          <div class="flap-container" onclick="toggleFlap(this)">
+            <div class="flap-tab">
+              <span>📮 TEBAK: TINDAKAN JIKA KONFIRMASI AUDIT KEMBALI "RTS"?</span>
+              <span>▼ BUKA FLAP</span>
+            </div>
+            <div class="flap-content">
+              <strong>TIDAK BISA DIABAIKAN SEBAGAI NON-RESPONS BIASA!</strong><br>
+              Status RTS membuktikan alamat tidak valid, mengindikasikan debitur fiktif. Auditor wajib mengeliminasi piutang terkait dan melaporkan temuan indikasi fraud ke komite audit.
+            </div>
+          </div>
+        `
+      },
+      4: {
+        tag: "BAB 4: ARAH PENGUJIAN AUDIT & KALKULATOR AJE",
+        title: "Vouching vs. Tracing & Rekonsiliasi",
+        theory: `
+          <p><strong>Arens Gambar 14-4</strong> merumuskan dua trajektori pengujian penting:</p>
+          <p>1. <strong>Vouching (Uji Keterjadian / Overstatement):</strong> Dari Jurnal Penjualan bergerak mundur ke Faktur, Surat Jalan, dan Order Penjualan (Mendeteksi TRX-02, TRX-03, TRX-05).</p>
+          <p>2. <strong>Tracing (Uji Kelengkapan / Understatement):</strong> Dari Surat Jalan bergerak maju ke Faktur dan Jurnal Penjualan (Mendeteksi TRX-04).</p>
+          <div class="sticky-note">
+            ⚖️ <strong>Total Penyesuaian Bersih:</strong><br>
+            Koreksi pendapatan penjualan bersih sebesar -Rp1.025.000.000, serta penyesuaian cadangan kerugian piutang (AJE-05) sebesar Rp51.250.000.
+          </div>
+        `,
+        lab: `
+          <div class="popup-bench">
+            <span class="popup-badge" style="background:#ecfdf5; color:#059669;">KALKULATOR AUDITED FINANCIAL TELEMETRY</span>
+            <div style="font-size:12.5px; font-family:monospace; line-height:1.7; color:#1e293b;">
+              Penjualan Kotor Buku   : Rp185.000.000.000<br>
+              Salah Saji Bersih (AJE): <span style="color:#ef4444;">-Rp  1.025.000.000</span><br>
+              <strong>Penjualan Auditan      : <span style="color:#0284c7;">Rp183.975.000.000</span></strong><br>
+              -------------------------------------<br>
+              Piutang Usaha Kotor    : Rp 23.475.000.000<br>
+              Penyisihan 5% (Auditan): <span style="color:#ef4444;">-Rp  1.173.750.000</span><br>
+              <strong>Piutang Bersih (NRV)   : <span style="color:#059669;">Rp 22.301.250.000</span></strong>
+            </div>
+          </div>
+
+          <div class="flap-container" onclick="toggleFlap(this)">
+            <div class="flap-tab">
+              <span>📑 TEBAK: MENGAPA PENYISIHAN PIUTANG TURUN RP51,25 JUTA?</span>
+              <span>▼ BUKA FLAP</span>
+            </div>
+            <div class="flap-content">
+              Karena basis saldo piutang kotor berkurang dari Rp24,5 Miliar menjadi Rp23,475 Miliar setelah pembatalan transaksi bermasalah. Cadangan 5% kini menjadi Rp1.173.750.000, sehingga kelebihan cadangan Rp51.250.000 dikreditkan ke beban operasional.
+            </div>
+          </div>
+        `
+      },
+      5: {
+        tag: "BAB 5: TANTANGAN PRAKTIKUM AUDITOR JUNIOR",
+        title: "Uji Evaluasi Mandiri Siklus Penjualan",
+        theory: `
+          <p>Selamat datang di sesi ujian penutup praktikum audit! Evaluasi pemahaman Anda mengenai metodologi Arens Bab 14 dan audit siklus penjualan PT NDL.</p>
+          <p>Jawablah skenario audit di sebelah kanan untuk membuktikan keahlian skeptisisme profesional Anda.</p>
+          <div class="formula-card">
+            <strong>Kriteria Kelulusan Auditor Junior:</strong><br>
+            Memerlukan ketepatan 100% pada logika arah pengujian audit dan perlakuan salah saji material.
+          </div>
+        `,
+        lab: `
+          <div class="popup-bench" id="quizBox">
+            <span class="popup-badge" style="background:#f3e8ff; color:#7e22ce;">KUIS INTERAKTIF: SKENARIO AUDIT</span>
+            <div id="qText" style="font-size:13px; font-weight:600; color:#1e293b; margin-bottom:12px;">
+              Pertanyaan: Manakah arah pengujian yang paling efektif untuk mendeteksi transaksi penjualan yang barangnya belum dikirimkan?
+            </div>
+            <button class="btn-mode" style="width:100%; margin-bottom:8px; text-align:left; font-size:12.5px;" onclick="checkAnswer(1)">A. Tracing dari Surat Jalan ke Jurnal Penjualan</button>
+            <button class="btn-mode" style="width:100%; margin-bottom:8px; text-align:left; font-size:12.5px;" onclick="checkAnswer(2)">B. Vouching dari Jurnal Penjualan ke Surat Jalan</button>
+            <div id="quizResult" style="margin-top:10px; font-size:12.5px; font-weight:bold;"></div>
+          </div>
+        `
+      }
+    };
+
+    function renderChapter(num) {
+      const data = chapters[num];
+      document.getElementById('pageLeft').innerHTML = `
+        <div class="chapter-tag">${data.tag}</div>
+        <h2>${data.title}</h2>
+        ${data.theory}
+      `;
+      document.getElementById('pageRight').innerHTML = data.lab;
+      document.getElementById('chapterStatus').innerText = `BAB ${num} / 5`;
+      document.getElementById('btnPrev').disabled = (num === 1);
+      document.getElementById('btnNext').disabled = (num === 5);
+      playTactileSound('turn');
+    }
+
+    function prevChapter() {
+      if (currentChapter > 1) {
+        currentChapter--;
+        renderChapter(currentChapter);
+      }
+    }
+
+    function nextChapter() {
+      if (currentChapter < 5) {
+        currentChapter++;
+        renderChapter(currentChapter);
+      }
+    }
+
+    function toggleFlap(elem) {
+      elem.classList.toggle('open');
+      playTactileSound('flap');
+    }
+
+    function calcPricing(val) {
+      document.getElementById('txtPrice').innerText = 'Rp' + Number(val).toLocaleString('id-ID');
+      const diffPerUnit = val - 7200000;
+      const totalOver = diffPerUnit * 50;
+      document.getElementById('pricingOutput').innerHTML = `
+        Daftar Harga Resmi: Rp7.200.000/unit<br>
+        Total Salah Saji (Overstatement): <strong style="color:${totalOver > 0 ? '#ef4444' : '#10b981'};">Rp${totalOver.toLocaleString('id-ID')}</strong>
+      `;
+    }
+
+    function checkAnswer(choice) {
+      const res = document.getElementById('quizResult');
+      if (choice === 2) {
+        res.innerHTML = "<span style='color:#10b981;'>✓ TEPAT! Vouching mundur dari jurnal ke surat jalan adalah kunci menemukan transaksi fiktif atau faktur tanpa pengiriman.</span>";
+      } else {
+        res.innerHTML = "<span style='color:#ef4444;'>✗ KELIRU. Tracing dari surat jalan digunakan untuk menguji kelengkapan (understatement), bukan fiktif.</span>";
+      }
+    }
+
+    function toggleTeacherMode() {
+      document.getElementById('livingBook').classList.toggle('fullscreen-mode');
+    }
+
+    // Inisialisasi pada Bab 1
+    renderChapter(1);
+  </script>
+</body>
+</html>
